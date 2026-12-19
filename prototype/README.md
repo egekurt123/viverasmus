@@ -24,7 +24,23 @@ docker compose up --build
 
 Open [http://localhost:8080](http://localhost:8080). Angular routes are served through the app shell, so direct links and page refreshes work. PostgreSQL is available on `localhost:5432` with database/user `viverasmus`. Copy `.env.example` to `.env` and change `POSTGRES_PASSWORD` to set a local password. The database survives `docker compose down`; `docker compose down -v` removes its data volume. Stop the containers with `Ctrl+C`, or run `docker compose down` from another terminal.
 
-Apartment photos are kept as regular files in `prototype/apartment-photos/`, organized by property, room, and shared-space folders. Existing listing photos are served from this folder through `/api/photos/files/...`. New uploads use uppercase property folders, room folders such as `HAB1/` with names like `HAB1-1.jpg`, and `ZONA COMUNES/COMUN-1.jpg` for flat photos. The upload API accepts JPG, PNG, GIF, and WebP files up to 15 MB. Listing and room data is loaded from PostgreSQL and managed through the Spring Boot API.
+## Where to keep real listing photos
+
+Put the original photos for apartments and rooms in `prototype/apartment-photos/` (this directory, next to `docker-compose.yml`). The folder is mounted into the backend container, and its files are served through `/api/photos/files/...`. Organize photos under a folder for each property, with separate room folders and a `ZONA COMUNES` folder for shared spaces. For example:
+
+```text
+apartment-photos/
+└── PROPERTY-NAME/
+    ├── HAB1/
+    │   ├── HAB1-1.jpg
+    │   └── HAB1-2.jpg
+    └── ZONA COMUNES/
+        └── COMUN-1.jpg
+```
+
+Use the property and room folder names expected by the listing data. Existing photos can be served directly from these folders. Photos added through the upload API also use this storage, with uppercase property folders, room names such as `HAB1/`, and shared-space names such as `ZONA COMUNES/`. Uploads can be JPG, PNG, GIF, or WebP files up to 15 MB.
+
+Listing and room data is loaded from PostgreSQL and managed through the Spring Boot API.
 
 If you already have uploads in the previous Docker storage, copy them into the new photo folder before recreating the containers:
 
